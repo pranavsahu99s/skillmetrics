@@ -9,8 +9,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-EC2_+_S3-FF9900?logo=amazonwebservices&logoColor=white)
 
-<!-- LIVE DEMO: replace the line below with your EC2 URL once deployed -->
-**🔗 Live demo:** *deploying on AWS EC2*
+**🔗 Live demo: [skillmetrics.pranavsahu.me](https://skillmetrics.pranavsahu.me)** *(AWS EC2, HTTPS)*
 
 </div>
 
@@ -131,7 +130,7 @@ python3 server.py
 
 ```mermaid
 flowchart LR
-    U["🌐 Visitor"] -->|HTTP :80| N["nginx<br/>reverse proxy"]
+    U["🌐 Visitor<br/>skillmetrics.pranavsahu.me"] -->|HTTPS :443| N["nginx reverse proxy<br/>Let's Encrypt TLS"]
     subgraph EC2["AWS EC2 · t3.micro · Ubuntu 24.04"]
         N -->|WebSocket upgrade| S["Streamlit :8501<br/>systemd service"]
         S --> D[("skillmetrics.db<br/>SQLite")]
@@ -153,6 +152,13 @@ On a fresh instance with an IAM role that can write to the bucket:
 ```bash
 git clone https://github.com/pranavsahu99s/skillmetrics.git ~/skillmetrics
 cd ~/skillmetrics && bash deploy/setup_ec2.sh <your-bucket-name>
+```
+
+For a custom domain, point an A record at the instance's Elastic IP, set `server_name` in `/etc/nginx/sites-available/skillmetrics`, then add HTTPS with auto-renewal:
+
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d skillmetrics.example.com
 ```
 
 ---
